@@ -9,7 +9,7 @@ import { useBookings } from '@/hooks/useBookings';
 import { useFilterStore } from '@/store/useFilterStore';
 import { filterSessions } from '@/utils/filterSessions';
 import { hasConflict } from '@/utils/hasConflict';
-import { distanceM } from '@/utils/distance';
+import { sortSessionsByDistance } from '@/utils/sortSessionsByDistance';
 import { getCurrentPosition } from '@/services/device';
 import type { Category, TutorSession } from '@/types/tutoring';
 import type { SessionsStackParamList } from '@/navigation/types';
@@ -35,10 +35,7 @@ export function SessionsScreen({ navigation }: Props) {
   );
   const displayed = useMemo(() => {
     if (!nearest || !coords) return filtered;
-    return [...filtered].sort((a, b) =>
-      distanceM(coords.latitude, coords.longitude, a.lat, a.lng) -
-      distanceM(coords.latitude, coords.longitude, b.lat, b.lng),
-    );
+    return sortSessionsByDistance(filtered, coords);
   }, [filtered, nearest, coords]);
 
   const toggleNearest = async (value: boolean) => {

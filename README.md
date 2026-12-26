@@ -32,7 +32,7 @@ Create the `sessions` and `bookings` tables from `supabase/schema.sql`. Sessions
 
 ## F22 Nearest first
 
-The Sessions screen has a “Nearest first” toggle. When enabled, it requests the user's location once and sorts sessions by Haversine distance using `distanceM`.
+The Sessions screen has a “Nearest first” toggle. When enabled, it requests the user's location once and sorts sessions by Haversine distance using `sortSessionsByDistance` and `distanceM`. Sorting returns a copied array, so the current filtered session list is not mutated.
 
 ## Real bug write-up
 
