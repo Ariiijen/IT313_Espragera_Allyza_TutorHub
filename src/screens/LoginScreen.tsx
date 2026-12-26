@@ -11,19 +11,33 @@ type Props = NativeStackScreenProps<AuthStackParamList, 'Login'>;
 export function LoginScreen({ navigation }: Props) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [emailError, setEmailError] = useState('');
+  const [passwordError, setPasswordError] = useState('');
+  const [submitError, setSubmitError] = useState('');
   const [loading, setLoading] = useState(false);
   const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
   const submit = async () => {
-    setError('');
-    if (!emailValid) return setError('Enter a valid email.');
-    if (password.length < 6) return setError('Password must be at least 6 characters.');
+    setEmailError('');
+    setPasswordError('');
+    setSubmitError('');
+
+    let invalid = false;
+    if (!emailValid) {
+      setEmailError('Enter a valid email.');
+      invalid = true;
+    }
+    if (password.length < 6) {
+      setPasswordError('Password must be at least 6 characters.');
+      invalid = true;
+    }
+    if (invalid) return;
+
     setLoading(true);
     try {
       await signIn(email, password);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Wrong email or password.');
+      setSubmitError(caught instanceof Error ? caught.message : 'Wrong email or password.');
     } finally {
       setLoading(false);
     }
@@ -33,15 +47,23 @@ export function LoginScreen({ navigation }: Props) {
     <View style={styles.container}>
       <Text style={styles.title}>TutorHub</Text>
       <Text style={styles.subtitle}>Sign in to book a peer tutor.</Text>
-      <FormField label="Email" value={email} onChangeText={setEmail} placeholder="you@example.com" keyboardType="email-address" />
+      <FormField
+        label="Email"
+        value={email}
+        onChangeText={setEmail}
+        placeholder="you@example.com"
+        keyboardType="email-address"
+        error={emailError}
+      />
       <FormField
         label="Password"
         value={password}
         onChangeText={setPassword}
         placeholder="••••••"
         secureTextEntry
+        error={passwordError}
       />
-      {!!error && <Text style={styles.error}>{error}</Text>}
+      {!!submitError && <Text style={styles.error}>{submitError}</Text>}
       <PrimaryButton title="Log in" onPress={() => void submit()} loading={loading} />
       <Pressable onPress={() => navigation.navigate('Register')} style={styles.link}>
         <Text style={styles.linkText}>New here? Create an account</Text>
