@@ -21,18 +21,31 @@ export function BookSessionScreen({ route, navigation }: Props) {
   const conflict = candidate ? hasConflict(candidate, bookedSessions) : null;
   const [studentId, setStudentId] = useState('');
   const [topic, setTopic] = useState('');
-  const [error, setError] = useState('');
+  const [studentIdError, setStudentIdError] = useState('');
+  const [topicError, setTopicError] = useState('');
+  const [submitError, setSubmitError] = useState('');
 
   const submit = async () => {
-    setError('');
-    if (!/^\d{10}$/.test(studentId)) return setError('A student ID has 10 digits.');
-    if (topic.trim().length < 5) return setError('Describe the topic in at least 5 characters.');
-    if (!candidate) return;
+    setStudentIdError('');
+    setTopicError('');
+    setSubmitError('');
+
+    let invalid = false;
+    if (!/^\d{10}$/.test(studentId)) {
+      setStudentIdError('A student ID has 10 digits.');
+      invalid = true;
+    }
+    if (topic.trim().length < 5) {
+      setTopicError('Describe the topic in at least 5 characters.');
+      invalid = true;
+    }
+    if (invalid || !candidate) return;
+
     try {
       await book.mutateAsync({ session_id: candidate.id, student_id: studentId, topic: topic.trim() });
       navigation.goBack();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Could not book session.');
+      setSubmitError(caught instanceof Error ? caught.message : 'Could not book session.');
     }
   };
 
@@ -43,9 +56,21 @@ export function BookSessionScreen({ route, navigation }: Props) {
           <Text>Schedule conflict — You already booked {conflict.subject} on {conflict.day} {conflict.start_time}–{conflict.end_time}.</Text>
         </View>
       ) : null}
-      <FormField label="Student ID" value={studentId} onChangeText={setStudentId} keyboardType="numeric" />
-      <FormField label="Topic" value={topic} onChangeText={setTopic} multiline />
-      {!!error && <Text style={styles.error}>{error}</Text>}
+      <FormField
+        label="Student ID"
+        value={studentId}
+        onChangeText={setStudentId}
+        keyboardType="numeric"
+        error={studentIdError}
+      />
+      <FormField
+        label="Topic"
+        value={topic}
+        onChangeText={setTopic}
+        multiline
+        error={topicError}
+      />
+      {!!submitError && <Text style={styles.error}>{submitError}</Text>}
       <View style={styles.button}>
         <PrimaryButton title={conflict ? 'Book anyway' : 'Book session'} onPress={() => void submit()} loading={book.isPending} />
       </View>
