@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { useSessions } from '@/hooks/useSessions';
@@ -20,6 +20,7 @@ export function SessionDetailsScreen({ route, navigation }: Props) {
   const session = sessions?.find((item) => item.id === route.params.sessionId);
   const booking = bookings?.find((item) => item.session_id === route.params.sessionId);
   const [checkMessage, setCheckMessage] = useState('');
+  const [locationBlocked, setLocationBlocked] = useState(false);
   const [reminderId, setReminderId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -30,6 +31,7 @@ export function SessionDetailsScreen({ route, navigation }: Props) {
 
   const doCheckIn = async () => {
     if (!booking) return;
+    setLocationBlocked(false);
     try {
       const coords = await getCurrentPosition();
       const meters = distanceM(coords.latitude, coords.longitude, session.lat, session.lng);
@@ -40,7 +42,9 @@ export function SessionDetailsScreen({ route, navigation }: Props) {
         setCheckMessage(`You are ${Math.round(meters)} m away. Move closer to check in.`);
       }
     } catch (caught) {
-      setCheckMessage(caught instanceof Error ? caught.message : 'Could not check in.');
+      const message = caught instanceof Error ? caught.message : 'Could not check in.';
+      setLocationBlocked(message.toLowerCase().includes('blocked'));
+      setCheckMessage(message);
     }
   };
 
@@ -81,7 +85,12 @@ export function SessionDetailsScreen({ route, navigation }: Props) {
           <PrimaryButton title="Check in" onPress={() => void doCheckIn()} />
           <PrimaryButton title={reminderId ? 'Cancel reminder' : 'Remind me'} onPress={() => void toggleReminder()} />
           <Pressable onPress={confirmCancel} style={styles.cancel}><Text style={styles.cancelText}>Cancel booking</Text></Pressable>
-          {!!checkMessage && <Text style={styles.message}>{checkMessage}</Text>}
+          {!!checkMessage && (
+            <Pressable onPress={locationBlocked ? () => void Linking.openSettings() : undefined}>
+              <Text style={styles.message}>{checkMessage}</Text>
+              {locationBlocked ? <Text style={styles.settingsLink}>Open Settings</Text> : null}
+            </Pressable>
+          )}
         </>
       ) : (
         <PrimaryButton title="Book this session" onPress={() => navigation.navigate('BookSession', { sessionId: session.id })} />
@@ -105,4 +114,5 @@ const styles = StyleSheet.create({
   cancel: { borderWidth: 1, borderColor: '#DC2626', padding: 12, alignItems: 'center', borderRadius: 8, marginTop: 8 },
   cancelText: { color: '#DC2626', fontWeight: '700' },
   message: { marginTop: 8, color: '#475569' },
+  settingsLink: { color: '#1E1B4B', fontWeight: '700', marginTop: 4 },
 });
