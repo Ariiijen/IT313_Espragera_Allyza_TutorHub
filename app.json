@@ -11,9 +11,9 @@
       "backgroundColor": "#ffffff"
     },
     "android": {
-      "package": "com.delacruz.tutorhub",
+      "package": "com.espragera.tutorhub",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/android-icon-foreground.png",
+        "foregroundImage": "./assets/android-icon-foreground.jpeg",
         "backgroundColor": "#E6F4FE"
       },
       "permissions": ["CAMERA", "ACCESS_FINE_LOCATION", "POST_NOTIFICATIONS"]
