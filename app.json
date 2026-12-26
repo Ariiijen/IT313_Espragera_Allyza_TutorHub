@@ -13,7 +13,7 @@
     "android": {
       "package": "com.espragera.tutorhub",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/android-icon-foreground.jpeg",
+        "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundColor": "#E6F4FE"
       },
       "permissions": ["CAMERA", "ACCESS_FINE_LOCATION", "POST_NOTIFICATIONS"]
