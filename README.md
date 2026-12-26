@@ -32,10 +32,9 @@ The Sessions screen has a “Nearest first” toggle. When enabled, it requests 
 
 Run `npm test`.
 
-## Test User
+## Demo Account
 
-email : admin.tutorhub@gmail.com
-password : rootadmin
+Create or confirm a test account in your Supabase project's Authentication section, then use that account to sign in while developing. Do not commit or publish real passwords or production credentials.
 
 ## Android preview build
 
