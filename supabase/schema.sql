@@ -66,3 +66,9 @@ on conflict (subject) do update set
   color = excluded.color;
 
 -- Monday afternoon sessions overlap on purpose for F21 testing.
+
+-- Verification queries (run in Supabase SQL Editor):
+-- select count(*) from public.sessions;
+-- select policyname, cmd from pg_policies
+--   where schemaname = 'public' and tablename = 'bookings';
+-- select subject, day, start_time, end_time from public.sessions order by day, start_time;
