@@ -14,6 +14,9 @@ create table if not exists public.sessions (
   color text not null
 );
 
+-- Seed identity is based on subject so the starter rows can be reapplied safely.
+create unique index if not exists sessions_subject_key on public.sessions(subject);
+
 alter table public.sessions enable row level security;
 drop policy if exists "Anyone can read sessions" on public.sessions;
 create policy "Anyone can read sessions" on public.sessions
@@ -48,6 +51,18 @@ insert into public.sessions (subject,tutor,category,description,day,start_time,e
 ('Technical Writing','Nina Gomez','Languages','Clear reports, proposals, and documentation.','Thu','09:00','10:30','Library 2',8.4545,124.6330,16,'#EA580C'),
 ('Accounting Basics','Ivan Flores','Business','Journals, ledgers, and financial statements.','Fri','14:00','15:30','BA Room 5',8.4552,124.6332,18,'#16A34A'),
 ('Discrete Math','Rosa Tan','Math','Logic, sets, relations, and combinatorics.','Sat','09:00','10:30','Room 301',8.4539,124.6309,20,'#9333EA'),
-('Database Systems','Chris dela Cruz','Programming','SQL queries, schema design, and normalization.','Wed','15:00','16:30','IT Lab',8.4550,124.6320,22,'#0D9488');
+('Database Systems','Chris dela Cruz','Programming','SQL queries, schema design, and normalization.','Wed','15:00','16:30','IT Lab',8.4550,124.6320,22,'#0D9488')
+on conflict (subject) do update set
+  tutor = excluded.tutor,
+  category = excluded.category,
+  description = excluded.description,
+  day = excluded.day,
+  start_time = excluded.start_time,
+  end_time = excluded.end_time,
+  room = excluded.room,
+  lat = excluded.lat,
+  lng = excluded.lng,
+  seats = excluded.seats,
+  color = excluded.color;
 
 -- Monday afternoon sessions overlap on purpose for F21 testing.
