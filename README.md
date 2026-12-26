@@ -94,3 +94,11 @@ Add final screenshots to this section for login/register, sessions/search/filter
 - The supplied app icon and splash are Expo placeholders and should be replaced by project artwork.
 - Supabase URL and keys must be configured locally; never commit real secrets.
 - Camera, photo, location, and notification permissions depend on device support and OS settings.
+
+## Troubleshooting
+
+- **Sessions do not load:** confirm `.env` is present, restart with `npx expo start --clear`, verify the Supabase URL/key, and confirm `sessions` RLS allows public/authenticated reads.
+- **Authentication session does not persist:** verify email/password authentication is enabled and test users are confirmed if email confirmation is required.
+- **Booking insert fails:** verify the authenticated user ID is set, all `bookings` policies exist, and RLS is enabled.
+- **Location or notification permission has no effect:** revoke and reinstall/test the app, then check Android system settings; permission state can remain blocked after repeated denial.
+- **Adaptive icon or app name looks stale:** clear Expo/Android build caches or rebuild an APK rather than relying on an existing installed package.
