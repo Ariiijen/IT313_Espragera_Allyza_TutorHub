@@ -1,2 +1,49 @@
-# IT313_Espragera_Allyza_TutorHub
-Mobile Programming PIT
+# TutorHub — CDO Campus
+
+TutorHub is an Expo/React Native campus peer tutoring app. Navigation uses React Navigation 7 native stacks and bottom tabs.
+
+## Setup
+
+1. Run `npm install`.
+2. Copy `.env.example` to `.env` and provide your Supabase project URL and anon key.
+3. Run `supabase/schema.sql` in the Supabase SQL editor.
+4. Start the app with `npx expo start`.
+
+## Supabase setup and RLS
+
+Create the `sessions` and `bookings` tables from `supabase/schema.sql`. Sessions are readable by anonymous and authenticated users. Bookings have RLS policies that allow users to select, insert, update, and delete only rows whose `user_id` matches `auth.uid()`. The unique `(user_id, session_id)` constraint prevents duplicate bookings.
+
+## F21 schedule conflict check
+
+`hasConflict` compares sessions on the same day and overlapping time ranges. The Sessions screen labels conflicts and the booking screen warns before saving. Touching end/start times do not conflict.
+
+## F22 Nearest first
+
+The Sessions screen has a “Nearest first” toggle. When enabled, it requests the user's location once and sorts sessions by Haversine distance using `distanceM`.
+
+## Real bug write-up
+
+**Reproduce:** A booking created successfully, but My Bookings and the tab badge could remain stale until a manual refresh.
+**Locate:** The create-booking mutation completed in `useBookSession.ts` but did not invalidate the shared TanStack Query cache.
+**Explain:** Screens with `['bookings']` subscriptions retained their previous query result because no cache update or invalidation occurred.
+**Fix:** The mutation now invalidates `['bookings']` on success, causing My Bookings and the tab badge to refetch consistently.
+
+## Tests
+
+Run `npm test`.
+
+## Test User
+
+email : admin.tutorhub@gmail.com
+password : rootadmin
+
+## Android preview build
+
+Run `eas build -p android --profile preview`. Download the generated APK from Expo/EAS, transfer it to Android, enable installation from the chosen source, and install it.
+
+## Known limitations / notes
+
+- The starter session data is representative seed data; replace it with the exact approved assignment dataset if required.
+- The supplied app icon and splash are Expo placeholders and should be replaced by project artwork.
+- Supabase URL and keys must be configured locally; never commit real secrets.
+- Camera, photo, location, and notification permissions depend on device support and OS settings.
