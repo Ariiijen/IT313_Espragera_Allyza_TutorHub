@@ -22,6 +22,7 @@ export function SessionDetailsScreen({ route, navigation }: Props) {
   const [checkMessage, setCheckMessage] = useState('');
   const [locationBlocked, setLocationBlocked] = useState(false);
   const [reminderId, setReminderId] = useState<string | null>(null);
+  const [reminderMessage, setReminderMessage] = useState('');
 
   useEffect(() => {
     if (session) navigation.setOptions({ title: session.subject });
@@ -49,11 +50,18 @@ export function SessionDetailsScreen({ route, navigation }: Props) {
   };
 
   const toggleReminder = async () => {
+    setReminderMessage('');
     if (reminderId) {
       await cancelReminder(reminderId);
       setReminderId(null);
     } else {
-      setReminderId(await scheduleReminder(session.subject, session.room, 5));
+      try {
+        setReminderId(await scheduleReminder(session.subject, session.room, 5));
+      } catch (caught) {
+        setReminderMessage(
+          caught instanceof Error ? caught.message : 'Could not schedule reminder.',
+        );
+      }
     }
   };
 
@@ -84,6 +92,7 @@ export function SessionDetailsScreen({ route, navigation }: Props) {
           {booking.checked_in ? <Text style={styles.checked}>Checked in</Text> : null}
           <PrimaryButton title="Check in" onPress={() => void doCheckIn()} />
           <PrimaryButton title={reminderId ? 'Cancel reminder' : 'Remind me'} onPress={() => void toggleReminder()} />
+          {!!reminderMessage && <Text style={styles.message}>{reminderMessage}</Text>}
           <Pressable onPress={confirmCancel} style={styles.cancel}><Text style={styles.cancelText}>Cancel booking</Text></Pressable>
           {!!checkMessage && (
             <Pressable onPress={locationBlocked ? () => void Linking.openSettings() : undefined}>

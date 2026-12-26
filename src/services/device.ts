@@ -39,7 +39,14 @@ export async function scheduleReminder(
   room: string,
   seconds: number,
 ): Promise<string> {
-  await Notifications.requestPermissionsAsync();
+  const permission = await Notifications.requestPermissionsAsync();
+  if (!permission.granted) {
+    throw new Error(
+      permission.canAskAgain
+        ? 'Notification permission denied.'
+        : 'Notification permission blocked. Open Settings to allow it.',
+    );
+  }
   return Notifications.scheduleNotificationAsync({
     content: { title: `TutorHub reminder: ${subject}`, body: `Meet in ${room}.` },
     trigger: {
