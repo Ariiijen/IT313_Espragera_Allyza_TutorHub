@@ -9,6 +9,19 @@ TutorHub is an Expo/React Native campus peer tutoring app. Navigation uses React
 3. Run `supabase/schema.sql` in the Supabase SQL editor.
 4. Start the app with `npx expo start`.
 
+After changing `.env`, restart Expo with `npx expo start --clear`.
+
+## Environment and secrets
+
+The Expo app requires:
+
+```env
+EXPO_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+EXPO_PUBLIC_SUPABASE_ANON_KEY=YOUR_ANON_OR_PUBLISHABLE_KEY
+```
+
+Keep `.env` local; `.env.example` should contain placeholders only. Never place a Supabase service-role or other secret key in an Expo environment file.
+
 ## Supabase setup and RLS
 
 Create the `sessions` and `bookings` tables from `supabase/schema.sql`. Sessions are readable by anonymous and authenticated users. Bookings have RLS policies that allow users to select, insert, update, and delete only rows whose `user_id` matches `auth.uid()`. The unique `(user_id, session_id)` constraint prevents duplicate bookings.
@@ -39,6 +52,21 @@ Create or confirm a test account in your Supabase project's Authentication secti
 ## Android preview build
 
 Run `eas build -p android --profile preview`. Download the generated APK from Expo/EAS, transfer it to Android, enable installation from the chosen source, and install it.
+
+Before a final build, verify the Android package name and replace the supplied placeholder icon and splash assets.
+
+## RLS verification
+
+Test with at least two authenticated accounts:
+
+1. Confirm Account A cannot read or modify Account B's bookings.
+2. Confirm Account A can create/select/update/delete its own bookings.
+3. Confirm both accounts can read sessions.
+4. Confirm duplicate `(user_id, session_id)` bookings are rejected.
+
+## Screenshots
+
+Add final screenshots to this section for login/register, sessions/search/filtering, session details, booking with conflict handling, bookings, profile, and check-in/reminder behavior.
 
 ## Known limitations / notes
 
