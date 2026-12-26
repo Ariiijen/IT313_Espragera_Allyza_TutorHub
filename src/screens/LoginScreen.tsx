@@ -34,7 +34,13 @@ export function LoginScreen({ navigation }: Props) {
       <Text style={styles.title}>TutorHub</Text>
       <Text style={styles.subtitle}>Sign in to book a peer tutor.</Text>
       <FormField label="Email" value={email} onChangeText={setEmail} placeholder="you@example.com" keyboardType="email-address" />
-      <FormField label="Password" value={password} onChangeText={setPassword} placeholder="••••••" />
+      <FormField
+        label="Password"
+        value={password}
+        onChangeText={setPassword}
+        placeholder="••••••"
+        secureTextEntry
+      />
       {!!error && <Text style={styles.error}>{error}</Text>}
       <PrimaryButton title="Log in" onPress={() => void submit()} loading={loading} />
       <Pressable onPress={() => navigation.navigate('Register')} style={styles.link}>

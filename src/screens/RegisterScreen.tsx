@@ -30,8 +30,8 @@ export function RegisterScreen() {
   return (
     <View style={styles.container}>
       <FormField label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" />
-      <FormField label="Password" value={password} onChangeText={setPassword} />
-      <FormField label="Confirm Password" value={confirm} onChangeText={setConfirm} />
+      <FormField label="Password" value={password} onChangeText={setPassword} secureTextEntry />
+      <FormField label="Confirm Password" value={confirm} onChangeText={setConfirm} secureTextEntry />
       {!!error && <Text style={styles.error}>{error}</Text>}
       <PrimaryButton title="Create account" onPress={() => void submit()} loading={loading} />
     </View>

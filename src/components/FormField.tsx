@@ -9,9 +9,19 @@ type Props = {
   keyboardType?: KeyboardTypeOptions;
   multiline?: boolean;
   placeholder?: string;
+  secureTextEntry?: boolean;
 };
 
-export function FormField({ label, value, onChangeText, error, keyboardType, multiline, placeholder }: Props) {
+export function FormField({
+  label,
+  value,
+  onChangeText,
+  error,
+  keyboardType,
+  multiline,
+  placeholder,
+  secureTextEntry,
+}: Props) {
   return (
     <View style={styles.container}>
       <Text style={styles.label}>{label}</Text>
@@ -21,6 +31,7 @@ export function FormField({ label, value, onChangeText, error, keyboardType, mul
         keyboardType={keyboardType}
         multiline={multiline}
         placeholder={placeholder}
+        secureTextEntry={secureTextEntry}
         style={[styles.input, multiline && styles.multiline]}
       />
       {!!error && <Text style={styles.error}>{error}</Text>}
