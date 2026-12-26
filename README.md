@@ -45,6 +45,8 @@ The Sessions screen has a “Nearest first” toggle. When enabled, it requests 
 
 Run `npm test`.
 
+Run `npm run validate` to execute strict TypeScript checking followed by the Jest suite.
+
 ## Demo Account
 
 Create or confirm a test account in your Supabase project's Authentication section, then use that account to sign in while developing. Do not commit or publish real passwords or production credentials.
@@ -54,6 +56,24 @@ Create or confirm a test account in your Supabase project's Authentication secti
 Run `eas build -p android --profile preview`. Download the generated APK from Expo/EAS, transfer it to Android, enable installation from the chosen source, and install it.
 
 Before a final build, verify the Android package name and replace the supplied placeholder icon and splash assets.
+
+## EAS profiles
+
+The repository defines development, preview, and production profiles in `eas.json`:
+
+- `development`: development client for internal distribution.
+- `preview`: internal Android APK build.
+- `production`: production build with remote app-version auto-increment.
+
+Configure EAS credentials before building:
+
+```bash
+eas login
+eas build:configure
+eas build -p android --profile development
+eas build -p android --profile preview
+eas build -p android --profile production
+```
 
 ## RLS verification
 
