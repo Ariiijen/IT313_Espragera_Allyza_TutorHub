@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Image, Linking, StyleSheet, Text, View } from 'react-native';
+import { Alert, Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { useAuth } from '@/context/AuthContext';
 import { useBookings } from '@/hooks/useBookings';
@@ -17,18 +17,32 @@ export function ProfileScreen() {
   const checkedIn = (bookings.data ?? []).filter((booking) => booking.checked_in).length;
 
   const choosePhoto = async () => {
+    setCameraMessage('');
+    let permission = await ImagePicker.getMediaLibraryPermissionsAsync();
+    if (!permission.granted && permission.canAskAgain) {
+      permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    }
+    if (!permission.granted) {
+      setCameraMessage(permission.canAskAgain
+        ? 'Photo library permission denied.'
+        : 'Photo library permission blocked. Open Settings to allow it.');
+      return;
+    }
     const uri = await pickFromLibrary();
     if (uri) setPhotoUri(uri);
   };
 
   const chooseCamera = async () => {
     setCameraMessage('');
-    const permission = await ImagePicker.getCameraPermissionsAsync();
+    let permission = await ImagePicker.getCameraPermissionsAsync();
     if (!permission.granted && permission.canAskAgain) {
-      const requested = await ImagePicker.requestCameraPermissionsAsync();
-      if (!requested.granted) return setCameraMessage('Camera permission blocked. Open Settings to allow it.');
-    } else if (!permission.granted) {
-      return setCameraMessage('Camera permission blocked. Open Settings to allow it.');
+      permission = await ImagePicker.requestCameraPermissionsAsync();
+    }
+    if (!permission.granted) {
+      setCameraMessage(permission.canAskAgain
+        ? 'Camera permission denied.'
+        : 'Camera permission blocked. Open Settings to allow it.');
+      return;
     }
     const uri = await takePhoto();
     if (uri) setPhotoUri(uri);
@@ -46,7 +60,9 @@ export function ProfileScreen() {
       <PrimaryButton title="Choose photo" onPress={() => void choosePhoto()} />
       <PrimaryButton title="Take photo" onPress={() => void chooseCamera()} />
       {!!cameraMessage && (
-        <Text onPress={() => void Linking.openSettings()} style={styles.blocked}>{cameraMessage}</Text>
+        <Pressable onPress={() => void Linking.openSettings()}>
+          <Text style={styles.blocked}>{cameraMessage}</Text>
+        </Pressable>
       )}
       <PrimaryButton title="Log out" variant="danger" onPress={() => {
         Alert.alert('Log out?', undefined, [
