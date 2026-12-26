@@ -27,6 +27,7 @@ export function SessionsScreen({ navigation }: Props) {
   const bookings = useBookings();
   const [nearest, setNearest] = useState(false);
   const [coords, setCoords] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [locationMessage, setLocationMessage] = useState('');
 
   const filtered = useMemo(
     () => filterSessions(sessions.data ?? [], query, category),
@@ -42,11 +43,13 @@ export function SessionsScreen({ navigation }: Props) {
 
   const toggleNearest = async (value: boolean) => {
     setNearest(value);
+    setLocationMessage('');
     if (value && !coords) {
       try {
         setCoords(await getCurrentPosition());
-      } catch {
+      } catch (caught) {
         setNearest(false);
+        setLocationMessage(caught instanceof Error ? caught.message : 'Could not access location.');
       }
     }
   };
@@ -83,6 +86,7 @@ export function SessionsScreen({ navigation }: Props) {
         <Text>Nearest first</Text>
         <Switch value={nearest} onValueChange={(value) => void toggleNearest(value)} />
       </View>
+      {!!locationMessage && <Text style={styles.locationMessage}>{locationMessage}</Text>}
       <FlatList
         data={displayed}
         keyExtractor={(item) => String(item.id)}
@@ -108,5 +112,6 @@ const styles = StyleSheet.create({
   categories: { height: 42, paddingLeft: 16 },
   tools: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, marginBottom: 4 },
   clear: { color: '#1E1B4B', fontWeight: '700', marginRight: 'auto' },
+  locationMessage: { color: '#DC2626', paddingHorizontal: 16, marginBottom: 6 },
   count: { marginHorizontal: 16, marginVertical: 8, color: '#64748B' },
 });

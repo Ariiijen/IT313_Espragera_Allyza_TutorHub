@@ -23,7 +23,13 @@ export async function takePhoto(): Promise<string | null> {
 
 export async function getCurrentPosition(): Promise<Location.LocationObjectCoords> {
   const permission = await Location.requestForegroundPermissionsAsync();
-  if (!permission.granted) throw new Error('Location permission is required.');
+  if (!permission.granted) {
+    throw new Error(
+      permission.canAskAgain
+        ? 'Location permission denied.'
+        : 'Location permission blocked. Open Settings to allow it.',
+    );
+  }
   const position = await Location.getCurrentPositionAsync({});
   return position.coords;
 }
